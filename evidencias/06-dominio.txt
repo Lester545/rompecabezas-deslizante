@@ -1,0 +1,15 @@
+﻿FECHA: 2026-12-02 17:26:39
+nslookup : Respuesta no autoritativa:
+En línea: 19 Carácter: 8
++ $dns = nslookup rompecabezas-g5.duckdns.org 2>&1
++        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Respuesta no autoritativa::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+Servidor:  UnKnown
+Address:  fe80::1
+
+Nombre:  rompecabezas-g5.duckdns.org
+Address:  9.160.32.154
+

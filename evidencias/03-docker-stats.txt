@@ -1,0 +1,5 @@
+﻿NAME            CPU %     MEM USAGE / LIMIT
+juego-web-1     0.02%     142.2MiB / 512MiB
+juego-proxy-1   0.02%     23.37MiB / 128MiB
+juego-db-1      0.02%     33.07MiB / 512MiB
+arq_final_pg    0.02%     59.48MiB / 15.42GiB

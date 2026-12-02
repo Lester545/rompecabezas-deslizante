@@ -1,0 +1,5 @@
+﻿NAME            STATUS                    PORTS
+juego-db-1      Up 11 minutes (healthy)   5432/tcp
+juego-proxy-1   Up 10 minutes (healthy)   127.0.0.1:8081->80/tcp
+juego-web-1     Up 3 minutes (healthy)    8000/tcp
+FECHA: 2026-12-02 17:26:00
