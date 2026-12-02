@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block title %}Cambiar de nivel{% endblock %}
+
+{% block content %}
+<section class="card narrow">
+  <h1>Cambiar de nivel</h1>
+  <p class="card notice" role="alert">Si eliges otro nivel, la partida actual contará como abandonada.</p>
+  <p>Vas a empezar el nivel {{ level.name }}.</p>
+  <form method="post" action="{% url 'game-start' level.slug %}" class="actions">
+    {% csrf_token %}
+    <input type="hidden" name="confirmar" value="1">
+    <button type="submit" class="btn btn-primary">Sí, cambiar a {{ level.name }}</button>
+    <a class="btn" href="{{ cancel_url }}">Cancelar</a>
+  </form>
+</section>
+{% endblock %}

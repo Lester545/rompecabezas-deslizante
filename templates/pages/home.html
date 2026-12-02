@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block title %}Inicio{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="hero-board" aria-hidden="true">
+    <span>1</span><span>2</span><span>3</span>
+    <span>4</span><span>5</span><span>6</span>
+    <span>7</span><span class="gap"></span><span>8</span>
+  </div>
+  <h1>Puzle deslizante</h1>
+  <p class="lead">Desliza las fichas numeradas hasta dejarlas en orden. Tres niveles, contrarreloj y clasificación.</p>
+  <p class="actions">
+    <a class="button" href="{% url 'play' %}">Jugar</a>
+  </p>
+  <ul class="link-list">
+    <li><a href="{% url 'instructions' %}">Cómo se juega</a></li>
+    <li><a href="{% url 'leaderboard' %}">Ver la clasificación</a></li>
+  </ul>
+</section>
+{% endblock %}

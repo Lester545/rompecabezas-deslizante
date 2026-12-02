@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}Instrucciones{% endblock %}
+
+{% block content %}
+<h1>Instrucciones</h1>
+
+<section class="card">
+  <h2>Reglas</h2>
+  <p>
+    El tablero es una cuadrícula con fichas numeradas y un espacio vacío.
+    Desliza una ficha contigua al espacio vacío, de una en una, hasta que
+    queden ordenadas de menor a mayor con el hueco al final.
+    Cada desplazamiento cuenta como un movimiento. Ganas si ordenas el tablero
+    antes de agotar el tiempo y sin superar el límite de movimientos.
+  </p>
+  <div class="example">
+    <figure>
+      <div class="example-grid" role="img" aria-label="Ejemplo de tablero de 3 por 3: fichas del 1 al 7 y la 8, con un espacio vacío antes de la ficha 8">
+        <span class="example-tile">1</span><span class="example-tile">2</span><span class="example-tile">3</span>
+        <span class="example-tile">4</span><span class="example-tile">5</span><span class="example-tile">6</span>
+        <span class="example-tile">7</span><span class="example-tile example-tile-empty"></span><span class="example-tile">8</span>
+      </div>
+      <figcaption>Un movimiento deja la ficha 8 en su sitio y resuelve el tablero.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Teclado</h2>
+  <p>Usa las <kbd>flechas</kbd> o las teclas <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd>. La dirección indica hacia dónde se desliza la ficha.</p>
+</section>
+
+<section class="card">
+  <h2>Ratón</h2>
+  <p>Haz clic en una ficha pegada al espacio vacío para deslizarla.</p>
+</section>
+
+<section class="card">
+  <h2>Pantalla táctil</h2>
+  <p>Toca una ficha contigua al hueco o desliza el dedo sobre el tablero en la dirección del movimiento.</p>
+</section>
+
+<p class="actions"><a class="button" href="{% url 'play' %}">Jugar</a></p>
+{% endblock %}

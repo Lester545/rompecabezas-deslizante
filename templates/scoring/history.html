@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}Historial{% endblock %}
+
+{% block content %}
+<div class="tabs">
+  <a href="{% url 'profile' %}">Perfil</a>
+  <a href="{% url 'history' %}" aria-current="page">Historial</a>
+  <a href="{% url 'leaderboard' %}">Clasificación</a>
+</div>
+<h1>Historial de partidas</h1>
+
+<div class="table-wrap">
+  <table class="table">
+    <caption>Partidas terminadas, de la más reciente a la más antigua</caption>
+    <thead><tr><th>Fecha</th><th>Nivel</th><th>Resultado</th><th>Duración</th><th>Puntaje</th></tr></thead>
+    <tbody>
+      {% for game in page %}
+      <tr>
+        <td>{{ game.started_at|date:"d/m/Y H:i" }}</td>
+        <td>{{ game.level.name }}</td>
+        <td>{% if game.status == 'won' %}Ganada{% else %}{{ game.get_loss_reason_display }}{% endif %}</td>
+        <td>{{ game.duration }}</td>
+        <td>{{ game.score|default:"0" }}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="5">Todavía no hay partidas terminadas.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<nav class="actions" aria-label="Páginas del historial">
+  {% if page.has_previous %}<a class="btn btn-small" href="?page={{ page.previous_page_number }}">Anterior</a>{% endif %}
+  <span class="muted small">Página {{ page.number }} de {{ page.paginator.num_pages }}</span>
+  {% if page.has_next %}<a class="btn btn-small" href="?page={{ page.next_page_number }}">Siguiente</a>{% endif %}
+</nav>
+{% endblock %}

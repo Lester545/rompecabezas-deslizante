@@ -1,0 +1,42 @@
+{% load static %}<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Juego{% endblock %} · Rompecabezas deslizante</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='0.75' y='0.75' width='14.5' height='14.5' rx='3' fill='%233a6f9b'/%3E%3Cpath d='M3 3h4v4H3zm6 0h4v4H9zM3 9h4v4H3z' fill='%23ffffff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="{% static 'css/site.css' %}">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="{% url 'home' %}"><span class="brand-mark" aria-hidden="true"></span>Rompecabezas deslizante</a>
+      <nav class="nav" aria-label="Principal">
+        <a href="{% url 'home' %}">Inicio</a>
+        <a href="{% url 'instructions' %}">Instrucciones</a>
+        <a href="{% url 'play' %}">Jugar</a>
+        <a href="{% url 'leaderboard' %}">Clasificación</a>
+        {% if user.is_authenticated %}<a href="{% url 'profile' %}">Perfil</a>{% endif %}
+      </nav>
+      <nav class="nav" aria-label="Cuenta">
+        {% if user.is_authenticated %}
+        <span class="muted">{{ user.username }}</span>
+        <form method="post" action="{% url 'logout' %}" class="inline-form">
+          {% csrf_token %}
+          <button type="submit" class="link-button">Salir</button>
+        </form>
+        {% else %}
+        <a href="{% url 'login' %}">Entrar</a>
+        <a href="{% url 'signup' %}">Registrarse</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+  <main class="site-main">
+    <div class="wrap">
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+  <footer class="site-footer wrap">Arquitectura de Computadoras · Grupo 5</footer>
+</body>
+</html>

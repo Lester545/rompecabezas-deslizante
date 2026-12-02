@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block title %}Resultado{% endblock %}
+
+{% block content %}
+<section class="card narrow">
+  <h1>{% if game.status == 'won' %}¡Resuelto!{% else %}Partida terminada{% endif %}</h1>
+  <p>{% if game.status == 'won' %}Ordenaste todas las fichas.{% else %}
+    {% if game.loss_reason == 'timeout' %}Se acabó el tiempo.{% elif game.loss_reason == 'move_limit' %}Llegaste al límite de movimientos.{% elif game.loss_reason == 'abandoned' %}Abandonaste la partida.{% endif %}
+  {% endif %}</p>
+  <dl class="summary">
+    <div><dt>Nivel</dt><dd>{{ game.level.name }}</dd></div>
+    <div><dt>Movimientos</dt><dd>{{ game.moves_used }} / {{ game.level.move_limit }}</dd></div>
+    <div><dt>Duración</dt><dd>{{ duration }}</dd></div>
+    {% if score %}<div><dt>Puntaje</dt><dd>{{ score.points }} (×{{ score.multiplier }})</dd></div>{% endif %}
+  </dl>
+  <div class="actions">
+    <a class="btn btn-primary" href="{% url 'play' %}">Nueva partida</a>
+    <a class="btn" href="{% url 'profile' %}">Perfil</a>
+    <a class="btn" href="{% url 'leaderboard' %}">Clasificación</a>
+  </div>
+</section>
+{% endblock %}

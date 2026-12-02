@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block title %}Jugar{% endblock %}
+
+{% block content %}
+<h1>Elegir nivel</h1>
+{% if catalog.active_game %}
+<p class="card notice">Tienes una partida en curso en {{ catalog.active_game.level.name }}. <a class="btn btn-small" href="{% url 'game-board' catalog.active_game.level.slug %}">Continuar</a></p>
+{% endif %}
+
+<section class="levels" aria-label="Niveles">
+  {% for row in rows %}
+  {% with level=row.entry.level %}
+  <article class="card level">
+    <h2>{{ level.name }}</h2>
+    <dl class="summary">
+      <div><dt>Tablero</dt><dd>{{ level.size }} × {{ level.size }}</dd></div>
+      <div><dt>Tiempo</dt><dd>{{ row.time }}</dd></div>
+      <div><dt>Límite</dt><dd>{{ level.move_limit }} movimientos</dd></div>
+      <div><dt>Multiplicador</dt><dd>×{{ level.multiplier }}</dd></div>
+    </dl>
+    {% if row.entry.passed %}<p class="level-status">Superado</p>{% endif %}
+    {% if row.entry.active_game %}<p class="level-status">En curso</p>{% endif %}
+    <form method="post" action="{% url 'game-start' level.slug %}">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-primary btn-block">Empezar</button>
+    </form>
+  </article>
+  {% endwith %}
+  {% endfor %}
+</section>
+{% endblock %}

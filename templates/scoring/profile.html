@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}Perfil{% endblock %}
+
+{% block content %}
+<div class="tabs">
+  <a href="{% url 'profile' %}" aria-current="page">Perfil</a>
+  <a href="{% url 'history' %}">Historial</a>
+  <a href="{% url 'leaderboard' %}">Clasificación</a>
+</div>
+<h1>Perfil de {{ user.username }}</h1>
+{% if not has_finished %}
+<p class="card notice">Aún no has terminado ninguna partida. <a href="{% url 'play' %}">Ir a jugar</a></p>
+{% endif %}
+
+<div class="stat-grid">
+  <div class="stat"><span class="stat-value">{{ user.games.count }}</span><span class="stat-label">Partidas</span></div>
+  <div class="stat"><span class="stat-value">{{ rows|length }}</span><span class="stat-label">Filas</span></div>
+  <div class="stat"><span class="stat-value">{% if rows %}{{ rows.0.played }}{% else %}0{% endif %}</span><span class="stat-label">Fácil</span></div>
+  <div class="stat"><span class="stat-value">{% if rows.2 %}{{ rows.2.best|default:"—" }}{% else %}—{% endif %}</span><span class="stat-label">Mejor difícil</span></div>
+</div>
+
+<div class="table-wrap">
+  <table class="stats-table">
+    <caption>Tus estadísticas por nivel</caption>
+    <thead>
+      <tr><th scope="col">Nivel</th><th scope="col">Jugadas</th><th scope="col">Ganadas</th><th scope="col">Perdidas</th><th scope="col">% de victorias</th><th scope="col">Mejor puntaje</th><th scope="col">Tiempo medio</th></tr>
+    </thead>
+    <tbody>
+      {% for row in rows %}
+      <tr{% if row.is_total %} class="stats-total"{% endif %}>
+        <th scope="row">{{ row.name }}</th>
+        <td data-label="Jugadas">{{ row.played }}</td>
+        <td data-label="Ganadas">{{ row.won }}</td>
+        <td data-label="Perdidas">{{ row.lost }}</td>
+        <td data-label="% de victorias">{{ row.win_percent }}</td>
+        <td data-label="Mejor puntaje">{{ row.best }}{% if row.is_total and row.has_best %}<span class="visually-hidden">suma de los mejores puntajes de cada nivel</span>{% endif %}</td>
+        <td data-label="Tiempo medio">{{ row.average }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<section class="card">
+  <h2>Preferencias de audio</h2>
+  <div class="traffic">
+    <label>Volumen música <input type="range" id="profile-music" min="0" max="100" value="{{ audio.volumen_musica }}"><span class="small">{{ audio.volumen_musica }}</span></label>
+    <label>Volumen efectos <input type="range" id="profile-effects" min="0" max="100" value="{{ audio.volumen_efectos }}"><span class="small">{{ audio.volumen_efectos }}</span></label>
+    <label><input type="checkbox" id="profile-muted" {% if audio.silenciado %}checked{% endif %}> Silenciado</label>
+  </div>
+  <p class="small muted">Los cambios se guardan en el servidor al salir de la página.</p>
+</section>
+<script>
+(function () {
+  const payload = {
+    volumen_musica: Number(document.getElementById("profile-music").value),
+    volumen_efectos: Number(document.getElementById("profile-effects").value),
+    silenciado: document.getElementById("profile-muted").checked
+  };
+  function save() {
+    const csrf = "{{ csrf_token }}";
+    fetch("{% url 'audio' %}", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: {"Content-Type": "application/json", "X-CSRFToken": csrf},
+      body: JSON.stringify(payload)
+    }).catch(function () {});
+  }
+  document.getElementById("profile-music").addEventListener("change", function () { payload.volumen_musica = Number(this.value); save(); });
+  document.getElementById("profile-effects").addEventListener("change", function () { payload.volumen_efectos = Number(this.value); save(); });
+  document.getElementById("profile-muted").addEventListener("change", function () { payload.silenciado = this.checked; save(); });
+})();
+</script>
+{% endblock %}

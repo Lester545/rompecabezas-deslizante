@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ level.name }}{% endblock %}
+
+{% block content %}
+<input type="hidden" id="csrf-token" value="{{ csrf_token }}">
+<div id="puzzle-config" hidden
+     data-state-url="{% url 'game-state' 0 %}"
+     data-move-url="{% url 'game-move' 0 %}"
+     data-abandon-url="{% url 'game-abandon' 0 %}"
+     data-audio-url="{% url 'audio' %}"
+     data-time-limit="{{ level.time_limit_seconds }}"></div>
+{{ state|json_script:"game-state" }}
+{{ audio|json_script:"audio-state" }}
+<script>
+  const cfg = document.getElementById("puzzle-config").dataset;
+  window.PUZZLE = {
+    stateUrl: cfg.stateUrl,
+    moveUrl: cfg.moveUrl,
+    abandonUrl: cfg.abandonUrl,
+    audioUrl: cfg.audioUrl,
+    timeLimit: Number(cfg.timeLimit),
+    csrf: document.getElementById("csrf-token").value,
+    audio: JSON.parse(document.getElementById("audio-state").textContent)
+  };
+</script>
+
+<section class="play">
+  <h1>{{ level.name }}</h1>
+
+  <div class="hud">
+    <div class="hud-item"><span class="hud-label">Tiempo</span><span class="hud-value" id="time">{{ clock }}</span></div>
+    <div class="hud-item"><span class="hud-label">Movimientos</span><span class="hud-value" id="moves">{{ game.moves_used }} / {{ level.move_limit }}</span></div>
+    <div class="hud-item"><span class="hud-label">Nivel</span><span class="hud-value small">{{ level.name }}</span></div>
+  </div>
+  <div class="timebar" id="timebar" role="progressbar" aria-label="Tiempo restante" aria-valuemin="0" aria-valuemax="{{ level.time_limit_seconds }}">
+    <div class="timebar-fill" id="timebar-fill"></div>
+  </div>
+
+  <p id="notice" class="sr-only" role="status" aria-live="polite"></p>
+  <p id="announce" class="sr-only" aria-live="polite"></p>
+
+  <div class="board-frame">
+    <ol id="board" class="board" aria-label="Tablero de {{ level.size }} por {{ level.size }}">
+      {% for cell in cells %}{% if cell %}<li class="tile" data-value="{{ cell }}"><span class="face">{{ cell }}</span></li>{% endif %}{% endfor %}
+    </ol>
+  </div>
+
+  <p class="hint">Clic, flechas o deslizar el dedo. Las fichas deben quedar en orden con el hueco al final.</p>
+
+  <div class="toolbar">
+    <button type="button" class="btn btn-small" id="sfx-toggle" aria-pressed="true">Efectos</button>
+    <button type="button" class="btn btn-small" id="music-toggle" aria-pressed="false">Música</button>
+    <button type="button" class="btn btn-small" id="mute-toggle" aria-pressed="false">Silenciar</button>
+    <button type="button" class="btn btn-small btn-danger" id="abandon">Abandonar</button>
+    <a class="btn btn-small" href="{% url 'play' %}">Elegir nivel</a>
+  </div>
+
+  <div class="card traffic">
+    <label>Volumen música <input type="range" id="volume-music" min="0" max="100" value="60"><span class="small" id="music-value">60</span></label>
+    <label>Volumen efectos <input type="range" id="volume-effects" min="0" max="100" value="80"><span class="small" id="effects-value">80</span></label>
+  </div>
+</section>
+
+<div class="overlay" id="result" hidden>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="result-title">
+    <h2 id="result-title"></h2>
+    <p id="result-text"></p>
+    <dl class="summary" id="result-stats"></dl>
+    <div class="actions">
+      <a class="btn btn-primary" id="again" href="{% url 'play' %}">Nueva partida</a>
+      <a class="btn" href="{% url 'profile' %}">Perfil</a>
+      <a class="btn" href="{% url 'leaderboard' %}">Clasificación</a>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script src="{% static 'js/sound.js' %}"></script>
+<script src="{% static 'js/game.js' %}"></script>
+{% endblock %}
