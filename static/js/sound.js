@@ -1,18 +1,47 @@
-/* Efectos y música generados con Web Audio: sin archivos externos.
-   El audio solo comienza después de un gesto del usuario. */
+/* Efectos y sonidos de fin de partida por Web Audio; música de fondo desde un mp3.
+   El audio se desbloquea con el primer gesto del usuario. */
 (function () {
   "use strict";
 
   var cfg = window.PUZZLE || {};
-  var prefs = { sfx: true, music: false, muted: false, musicVolume: 60, effectsVolume: 80 };
+  var prefs = { sfx: true, music: false, muted: false, musicVolume: 100, effectsVolume: 100 };
   if (cfg.audio) {
     prefs.musicVolume = cfg.audio.volumen_musica;
     prefs.effectsVolume = cfg.audio.volumen_efectos;
     prefs.muted = cfg.audio.silenciado;
   }
 
-  var ctx = null, master = null, musicGain = null, sfxGain = null;
-  var musicTimer = null, step = 0, saveTimer = null;
+  var ctx = null, master = null, sfxGain = null, compressor = null;
+  var music = null, saveTimer = null;
+  var effectBuffers = { win: null, lose: null, invalid: null, slide: null };
+
+  function ensureMusic() {
+    if (!music && cfg.musicUrl) {
+      music = new Audio(cfg.musicUrl);
+      music.loop = true;
+      music.preload = "auto";
+    }
+    applyVolumes();
+    return music;
+  }
+
+  function loadEffectSound(key, url, attempts) {
+    if (!ctx || !url || effectBuffers[key]) return;
+    fetch(url)
+      .then(function (r) { return r.arrayBuffer(); })
+      .then(function (data) { return ctx.decodeAudioData(data); })
+      .then(function (buffer) { effectBuffers[key] = buffer; })
+      .catch(function () {
+        if ((attempts || 0) < 3) setTimeout(function () { loadEffectSound(key, url, (attempts || 0) + 1); }, 500);
+      });
+  }
+
+  function loadEffectSounds() {
+    loadEffectSound("win", cfg.winUrl, 0);
+    loadEffectSound("lose", cfg.loseUrl, 0);
+    loadEffectSound("invalid", cfg.invalidUrl, 0);
+    loadEffectSound("slide", cfg.slideUrl, 0);
+  }
 
   function ensure() {
     if (!ctx) {
@@ -20,22 +49,27 @@
       if (!AC) return null;
       ctx = new AC();
       master = ctx.createGain();
-      musicGain = ctx.createGain();
       sfxGain = ctx.createGain();
-      musicGain.connect(master);
+      compressor = ctx.createDynamicsCompressor();
+      compressor.threshold.value = -12;
+      compressor.knee.value = 12;
+      compressor.ratio.value = 4;
+      compressor.attack.value = 0.003;
+      compressor.release.value = 0.2;
       sfxGain.connect(master);
-      master.connect(ctx.destination);
-      applyGains();
+      master.connect(compressor);
+      compressor.connect(ctx.destination);
+      applyVolumes();
+      loadEffectSounds();
     }
-    if (ctx.state === "suspended") ctx.resume();
+    if (ctx.state === "suspended") ctx.resume().catch(function () {});
     return ctx;
   }
 
-  function applyGains() {
-    if (!master) return;
-    master.gain.value = prefs.muted ? 0 : 1;
-    musicGain.gain.value = prefs.musicVolume / 100 * 0.5;
-    sfxGain.gain.value = prefs.effectsVolume / 100 * 0.8;
+  function applyVolumes() {
+    if (master) master.gain.value = 1.8;
+    if (sfxGain) sfxGain.gain.value = prefs.effectsVolume / 100;
+    if (music) music.volume = prefs.muted ? 0 : prefs.musicVolume / 100 * 0.55;
   }
 
   function save() {
@@ -63,14 +97,28 @@
     osc.type = opts.type || "sine";
     osc.frequency.setValueAtTime(freq, when);
     if (opts.slideTo) osc.frequency.exponentialRampToValueAtTime(opts.slideTo, when + dur);
-    var peak = opts.gain || 0.15;
+    var peak = opts.gain || 0.28;
     g.gain.setValueAtTime(0.0001, when);
     g.gain.exponentialRampToValueAtTime(peak, when + 0.01);
     g.gain.exponentialRampToValueAtTime(0.0001, when + dur);
     osc.connect(g);
-    g.connect(opts.music ? musicGain : sfxGain);
+    g.connect(sfxGain);
     osc.start(when);
     osc.stop(when + dur + 0.02);
+  }
+
+  function playEffect(key, attempts) {
+    var c = ensure();
+    if (!c) return;
+    var buffer = effectBuffers[key];
+    if (!buffer) {
+      if ((attempts || 0) < 20) setTimeout(function () { playEffect(key, (attempts || 0) + 1); }, 100);
+      return;
+    }
+    var source = c.createBufferSource();
+    source.buffer = buffer;
+    source.connect(sfxGain);
+    source.start(0);
   }
 
   function now() {
@@ -78,52 +126,41 @@
     return c ? c.currentTime : 0;
   }
 
-  var NOTES = [261.63, 293.66, 329.63, 392.0, 440.0, 523.25];
-  var PATTERN = [0, 2, 4, 2, 5, 4, 2, 1];
-
-  function musicStep() {
-    var c = ensure();
-    if (!c) return;
-    var t = c.currentTime + 0.02;
-    tone(NOTES[PATTERN[step % PATTERN.length]], t, 0.42, { type: "triangle", gain: 0.09, music: true });
-    if (step % 4 === 0) tone(NOTES[0] / 2, t, 0.9, { type: "sine", gain: 0.10, music: true });
-    step++;
-  }
-
   window.PuzzleAudio = {
     prefs: prefs,
-    move: function () { if (prefs.sfx && !prefs.muted) tone(520, now(), 0.07, { type: "square", gain: 0.12, slideTo: 380 }); },
-    bad: function () { if (prefs.sfx && !prefs.muted) tone(150, now(), 0.14, { type: "sawtooth", gain: 0.14 }); },
-    correct: function () { if (prefs.sfx && !prefs.muted) tone(720, now(), 0.10, { type: "sine", gain: 0.12 }); },
-    tick: function () { if (prefs.sfx && !prefs.muted) tone(880, now(), 0.05, { type: "sine", gain: 0.10 }); },
-    win: function () {
-      if (!prefs.sfx || prefs.muted) return;
-      var t = now();
-      [523.25, 659.25, 783.99, 1046.5].forEach(function (f, i) {
-        tone(f, t + i * 0.12, 0.3, { type: "triangle", gain: 0.2 });
-      });
-    },
-    lose: function () {
-      if (!prefs.sfx || prefs.muted) return;
-      var t = now();
-      tone(330, t, 0.25, { type: "sawtooth", gain: 0.16, slideTo: 250 });
-      tone(247, t + 0.25, 0.45, { type: "sawtooth", gain: 0.16, slideTo: 160 });
-    },
+    move: function () { if (prefs.sfx && !prefs.muted) playEffect("slide", 0); },
+    bad: function () { if (prefs.sfx && !prefs.muted) playEffect("invalid", 0); },
+    correct: function () { if (prefs.sfx && !prefs.muted) tone(720, now(), 0.10, { type: "sine", gain: 0.42 }); },
+    tick: function () { if (prefs.sfx && !prefs.muted) tone(880, now(), 0.05, { type: "sine", gain: 0.34 }); },
+    win: function () { if (prefs.sfx && !prefs.muted) playEffect("win", 0); },
+    lose: function () { if (prefs.sfx && !prefs.muted) playEffect("lose", 0); },
     setSfx: function (on) { prefs.sfx = !!on; if (on) this.move(); },
     setMusic: function (on) {
       prefs.music = !!on;
-      if (musicTimer) { clearInterval(musicTimer); musicTimer = null; }
-      if (prefs.music && ensure()) { musicStep(); musicTimer = setInterval(musicStep, 320); }
+      var m = ensureMusic();
+      if (!m) return;
+      if (prefs.music) { m.play().catch(function () {}); }
+      else { m.pause(); }
     },
     setVolume: function (which, value) {
       value = Math.max(0, Math.min(100, Number(value) || 0));
       if (which === "music") prefs.musicVolume = value;
       if (which === "effects") prefs.effectsVolume = value;
-      applyGains();
+      applyVolumes();
       save();
     },
-    setMuted: function (on) { prefs.muted = !!on; applyGains(); save(); },
-    stopMusic: function () { if (musicTimer) { clearInterval(musicTimer); musicTimer = null; } },
-    resumeIfNeeded: function () { if (prefs.music && !musicTimer) this.setMusic(true); }
+    setMuted: function (on) { prefs.muted = !!on; applyVolumes(); save(); },
+    stopMusic: function () { if (music) { music.pause(); music.currentTime = 0; } },
+    resumeIfNeeded: function () { if (prefs.music && music && music.paused) music.play().catch(function () {}); }
   };
+
+  ensure();
+  document.addEventListener("pointerdown", function unlock() {
+    ensure();
+    document.removeEventListener("pointerdown", unlock);
+  });
+  document.addEventListener("keydown", function unlockKey() {
+    ensure();
+    document.removeEventListener("keydown", unlockKey);
+  });
 })();

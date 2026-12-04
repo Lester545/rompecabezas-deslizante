@@ -1,4 +1,4 @@
-"""The Clasificación page: access, tables, ordering, empty states, own position and highlight."""
+"""La página Clasificación: acceso, tablas, ordenación, estados vacíos, posición propia y resaltado."""
 
 import re
 from html.parser import HTMLParser
@@ -15,7 +15,7 @@ LEVELS = ["Fácil", "Normal", "Difícil"]
 
 
 class Board:
-    """One level section of the page."""
+    """Una sección de nivel de la página."""
 
     def __init__(self, title):
         self.title = title
@@ -30,7 +30,7 @@ class Board:
 
 
 class LeaderboardPage(HTMLParser):
-    """Reads the page: one ``Board`` per ``<section>``, rows as lists of cell texts."""
+    """Lee la página: un ``Board`` por ``<section>``, filas como listas de textos de celda."""
 
     def __init__(self, html):
         super().__init__()
@@ -114,7 +114,7 @@ def page(response):
 
 
 def win(user, slug="facil", points=100, **fields):
-    """A win worth exactly ``points`` on Easy (x1): seconds + moves."""
+    """Una victoria que vale exactamente ``points`` en Fácil (x1): segundos + movimientos."""
     moves = min(points, 10)
     return make_win(user, slug, seconds_remaining=points - moves, moves_remaining=moves, **fields)
 
@@ -299,8 +299,8 @@ class LeaderboardCssTests(SimpleTestCase):
         self.assertIn(".leaderboard-table", self.css)
 
     def test_the_position_and_score_columns_never_wrap_their_digits(self):
-        # With a long unbreakable username the narrow columns would shrink to one
-        # character wide and stack their digits and headers vertically (seen at 360 px).
+        # Con un nombre de usuario largo e indivisible, las columnas estrechas se reducirían
+        # a un carácter y apilarían sus dígitos y encabezados en vertical (visto a 360 px).
         rule = re.search(r"\.leaderboard-table th:first-child,[^{]*\{([^}]*)\}", self.css)
         self.assertIsNotNone(rule)
         self.assertRegex(rule.group(1), r"white-space:\s*nowrap")

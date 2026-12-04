@@ -2,7 +2,7 @@
 
 Juego web de un solo jugador: ordenar fichas numeradas deslizándolas hacia el hueco.
 Tres niveles con tiempo y límite de movimientos en el servidor, usuarios, perfil con
-estadísticas, historial paginado, clasificación top 10 y audio sintetizado.
+estadísticas, historial paginado, clasificación top 10, efectos sintetizados y música de fondo durante la partida.
 
 Grupo 5 · Asignatura: Arquitectura de Computadoras · Catedrático: Ing. Ricardo Enrique Lagos Mendoza.
 

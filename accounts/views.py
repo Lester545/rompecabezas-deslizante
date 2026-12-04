@@ -25,8 +25,8 @@ def signup(request):
     return render(request, "accounts/signup.html", {"form": form})
 
 
-# Django's views, opted out of LoginRequiredMiddleware explicitly so that being
-# public never depends on framework defaults. LogoutView rejects GET with 405.
+# Las vistas de Django se excluyen explícitamente de LoginRequiredMiddleware para que su
+# carácter público nunca dependa de los valores por defecto del framework. LogoutView rechaza GET con 405.
 login_view = login_not_required(LoginView.as_view())
 logout_view = login_not_required(LogoutView.as_view())
 

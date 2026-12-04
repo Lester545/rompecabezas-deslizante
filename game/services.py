@@ -159,7 +159,7 @@ def state(user, game_id, now=None, rng=None):
 
 @transaction.atomic
 def move(user, game_id, tile, seq, now=None, rng=None):
-    """Aplica un movimiento. Devuelve Stale si la partida ya terminó o el seq es wrong."""
+    """Aplica un movimiento. Devuelve Stale si la partida ya terminó o el seq es incorrecto."""
     now = now or timezone.now()
     _lock_user(user)
     game = _get_game(user, game_id)

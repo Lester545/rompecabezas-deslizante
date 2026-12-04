@@ -1,9 +1,9 @@
-# Keep LF line endings in every checkout, Windows included. The shell scripts run
-# inside Linux containers (docker-entrypoint.sh, scripts/smoke.sh) and fail with
-# "no such file or directory" when Git converts them to CRLF.
+# Mantener los finales de línea LF en cada copia de trabajo, también en Windows. Los scripts de shell se
+# ejecutan dentro de contenedores Linux (docker-entrypoint.sh, scripts/smoke.sh) y fallan con
+# "no such file or directory" cuando Git los convierte a CRLF.
 * text=auto eol=lf
 
-# Binary files (none tracked today) are never touched.
+# Los archivos binarios (ninguno registrado actualmente) nunca se modifican.
 *.png binary
 *.jpg binary
 *.jpeg binary

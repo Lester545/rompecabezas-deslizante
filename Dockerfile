@@ -10,8 +10,8 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install -r requirements.txt
 
-# Non-root runtime user. staticfiles is created here so the named volume mounted
-# on it inherits this ownership on first use.
+# Usuario de ejecución sin privilegios de root. staticfiles se crea aquí para que el volumen
+# con nombre montado en él herede esta titularidad la primera vez que se use.
 RUN useradd --system --create-home --uid 1000 app \
     && mkdir -p /app/staticfiles \
     && chown app:app /app/staticfiles

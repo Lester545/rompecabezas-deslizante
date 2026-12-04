@@ -1,4 +1,4 @@
-"""The Perfil page: access, content, expiry, empty state and markup."""
+"""La página Perfil: acceso, contenido, caducidad, estado vacío y marcado."""
 
 from datetime import timedelta
 from html.parser import HTMLParser
@@ -22,7 +22,7 @@ NAMES = ["Fácil", "Normal", "Difícil", "Totales"]
 
 
 class StatsTable(HTMLParser):
-    """Reads the stats table: rows by name, cells by their ``data-label``."""
+    """Lee la tabla de estadísticas: filas por nombre y celdas por su ``data-label``."""
 
     def __init__(self, html):
         super().__init__()
@@ -120,8 +120,8 @@ class ProfileAccessTests(TestCase):
         make_win(beto, seconds_remaining=500, moves_remaining=477, seconds=77)  # beto: 977
         make_lost(beto, "normal", seconds=58)
         self.client.force_login(ana)
-        # The CSRF token is random text in every form. It is forced to contain both
-        # strings below so the test cannot fail by chance, and removed before looking.
+        # El token CSRF es texto aleatorio en cada formulario. Se fuerza a que contenga ambas
+        # cadenas de abajo para que la prueba no pueda fallar por azar, y se elimina antes de examinar.
         with mock.patch("django.template.context_processors.get_token", return_value="x977betoy"):
             response = self.client.get("/perfil/")
         content = response.content.decode()
@@ -223,7 +223,7 @@ class ProfileContentTests(TestCase):
             ["205", "1000", "2400", "3605"],
         )
         self.assertContains(response, HINT_HTML, count=1, html=True)
-        # The hint belongs to the totals cell, after its number.
+        # La pista pertenece a la celda de totales, después de su número.
         self.assertRegex(response.content.decode(), r"3605\s*" + HINT_HTML)
 
     def test_the_hint_is_omitted_when_the_totals_best_is_a_dash(self):
@@ -343,13 +343,13 @@ class ProfileCssTests(SimpleTestCase):
         self.assertIn(".visually-hidden", self.css)
 
     def test_the_clipped_text_cannot_widen_the_page(self):
-        # Found at 360 px: the nowrap hint and header row added 21 px of scroll width.
-        # `contain: paint` clips them without the forbidden overflow property.
+        # Detectado a 360 px: la pista nowrap y la fila de encabezado añadieron 21 px de ancho de desplazamiento.
+        # `contain: paint` los recorta sin la propiedad overflow prohibida.
         hidden_rule = self.css.partition(".visually-hidden,")[2].partition("}")[0]
         self.assertIn("contain: paint", hidden_rule)
 
     def test_the_stats_table_stacks_below_48rem_and_returns_from_48rem(self):
-        # Kept-whole header words need ~640px, which does not fit 40rem-48rem.
+        # Mantener enteras las palabras del encabezado requiere ~640 px, que no cabe entre 40 rem y 48 rem.
         base, _, wide = self.css.partition("@media (min-width: 48rem)")
         self.assertIn("grid-template-columns: minmax(0, 1fr) auto", base)
         self.assertIn("display: table-row", wide)
@@ -359,23 +359,23 @@ class ProfileCssTests(SimpleTestCase):
         return wide.partition(selector + " {")[2].partition("}")[0]
 
     def test_wide_header_words_are_never_split_inside_a_word(self):
-        # The body sets overflow-wrap: anywhere; without this the desktop header
-        # cells shrank to one letter ("Jugad / as").
+        # El cuerpo define overflow-wrap: anywhere; sin esto, las celdas del
+        # encabezado de escritorio se reducían a una letra ("Jugad / as").
         rule = self._wide_rule(".stats-table thead th")
         self.assertIn("overflow-wrap: normal", rule)
         self.assertIn("word-break: normal", rule)
         self.assertIn("hyphens: manual", rule)
 
     def test_wide_level_names_are_never_split_inside_a_word(self):
-        # With the headers kept whole, "Normal"/"Difícil"/"Totales" were squeezed
-        # and broken in the row-header cells instead.
+        # Con los encabezados completos, "Normal"/"Difícil"/"Totales" se comprimían
+        # y se partían en las celdas de encabezado de fila.
         rule = self._wide_rule('.stats-table th[scope="row"]')
         self.assertIn("overflow-wrap: normal", rule)
         self.assertIn("word-break: normal", rule)
 
     def test_wide_caption_spans_the_whole_table(self):
-        # A block caption inside a display: table box fell into an anonymous
-        # first-column cell; a real table-caption spans the table width.
+        # Un título de bloque dentro de una caja display: table caía en una celda
+        # anónima de la primera columna; un table-caption real abarca todo el ancho.
         rule = self._wide_rule(".stats-table caption")
         self.assertIn("display: table-caption", rule)
         self.assertIn("caption-side: top", rule)

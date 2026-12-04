@@ -1,7 +1,7 @@
 from django.db import migrations
 
-# Values are hardcoded on purpose: this migration must not import app code that may
-# change later. (slug, name, order, size, time_limit_seconds, move_limit, multiplier)
+# Los valores están escritos a mano a propósito: esta migración no debe importar código de la
+# aplicación que pueda cambiar más adelante. (slug, name, order, size, time_limit_seconds, move_limit, multiplier)
 LEVELS = [
     ("facil", "Fácil", 1, 3, 180, 300, "1.0"),
     ("normal", "Normal", 2, 4, 420, 700, "1.5"),

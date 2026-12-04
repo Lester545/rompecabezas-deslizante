@@ -4,7 +4,7 @@ from django.contrib.auth.forms import UserCreationForm
 
 
 class SignupForm(UserCreationForm):
-    """Registration form: username, normalized email and Django's password validators."""
+    """Formulario de registro: nombre de usuario, correo normalizado y validadores de contraseña de Django."""
 
     email = forms.EmailField(label="Correo electrónico")
 

@@ -1,7 +1,7 @@
-"""Read-only queries and display helpers for the scoring pages.
+"""Consultas de solo lectura y ayudas de presentación para las páginas de puntuación.
 
-``scoring`` builds on ``game`` (the score rule lives in ``game.score``); ``game``
-never imports this module.
+``scoring`` se apoya en ``game`` (la regla de puntuación está en ``game.score``); ``game``
+nunca importa este módulo.
 """
 
 from dataclasses import dataclass
@@ -17,17 +17,17 @@ _MICROSECOND = timedelta(microseconds=1)
 
 
 def win_percent(won, played):
-    """Won over played as a whole percent, halves rounded up. None when nothing was played."""
+    """Ganadas sobre jugadas como porcentaje entero, mitades redondeadas al alza. None si no hubo jugadas."""
     if not played:
         return None
     return (200 * won + played) // (2 * played)
 
 
 def average_seconds(total, played):
-    """Mean of ``total`` (a timedelta) over ``played`` attempts, in whole seconds.
+    """Media de ``total`` (un timedelta) sobre ``played`` intentos, en segundos enteros.
 
-    Works on whole microseconds with integer arithmetic and rounds halves up.
-    Python's ``round()`` would round halves to even (100.5 s would give 100).
+    Trabaja con microsegundos enteros mediante aritmética entera y redondea las mitades al alza.
+    ``round()`` de Python redondearía las mitades al par (100,5 s daría 100).
     """
     if not played:
         return None
@@ -36,13 +36,13 @@ def average_seconds(total, played):
 
 
 def format_clock(seconds):
-    """``mm:ss`` with minutes never wrapped into hours."""
+    """``mm:ss`` con minutos que nunca se agrupan en horas."""
     return f"{seconds // 60:02d}:{seconds % 60:02d}"
 
 
 @dataclass(frozen=True)
 class LevelStats:
-    """One row of the profile table. Display formatting is left to the view."""
+    """Una fila de la tabla del perfil. El formato de presentación se deja a la vista."""
 
     name: str
     slug: str
@@ -56,7 +56,7 @@ class LevelStats:
 
 @dataclass(frozen=True)
 class PlayerStats:
-    levels: list  # one LevelStats per level, in Level.order
+    levels: list  # un LevelStats por nivel, en Level.order
     totals: LevelStats
 
 
@@ -74,13 +74,14 @@ def _stats_row(name, slug, played, won, total, best):
 
 
 def player_stats(user):
-    """The user's own statistics: one row per level plus a totals row.
+    """Estadísticas propias del usuario: una fila por nivel más una fila de totales.
 
-    Two queries, however many attempts there are: the levels and one grouped
-    aggregate over the finished attempts. Active attempts are not counted and
-    nothing is finalized here (the view does that before calling this).
-    The totals ``best`` is the SUM of the per-level bests, a display-only figure
-    that never feeds a leaderboard query; it is None when no level has a win.
+    Dos consultas, sea cual sea el número de intentos: los niveles y un agregado
+    agrupado sobre los intentos terminados. Los intentos activos no se cuentan y
+    aquí no se finaliza nada (la vista lo hace antes de llamar a esta función).
+    El ``best`` de los totales es la SUMA de los mejores por nivel, una cifra solo
+    de presentación que nunca alimenta una consulta de clasificación; es None si
+    ningún nivel tiene una victoria.
     """
     levels = list(Level.objects.all())
     grouped = {
@@ -118,10 +119,10 @@ def player_stats(user):
 
 
 def best_attempts():
-    """One won attempt per (level, user): the most points, then the earliest end.
+    """Un intento ganado por (nivel, usuario): el de más puntos y, después, el de finalización más temprana.
 
-    PostgreSQL ``DISTINCT ON``. The attempt kept is the one the leaderboard
-    ranks, so its ``ended_at`` is the tie-break against other users.
+    PostgreSQL ``DISTINCT ON``. El intento conservado es el que clasifica la
+    tabla de posiciones, por lo que su ``ended_at`` desempata frente a otros usuarios.
     """
     return (
         won_with_points()
@@ -131,12 +132,12 @@ def best_attempts():
 
 
 def top_ten():
-    """The first ten ranked best attempts of every level, as dicts.
+    """Los diez primeros mejores intentos clasificados de cada nivel, como diccionarios.
 
-    Only best attempts are ranked (``pk__in`` filters before the window), and
-    the position restarts on each level. The order is a strict total one:
-    points descending, then the earlier end of the best attempt, then the
-    username (unique), so no two rows share a position.
+    Solo se clasifican los mejores intentos (``pk__in`` filtra antes de la ventana) y
+    la posición se reinicia en cada nivel. El orden es total y estricto: puntos
+    descendentes, después la finalización más temprana del mejor intento y, por último,
+    el nombre de usuario (único), de modo que dos filas nunca comparten posición.
     """
     return (
         Game.objects.filter(pk__in=best_attempts().values("pk"))
@@ -155,23 +156,23 @@ def top_ten():
 
 
 def viewer_bests(user):
-    """The viewer's own best attempt on each level they have won, with ``points``.
+    """Mejor intento propio del visitante en cada nivel que ha ganado, con ``points``.
 
-    Filtering by user before ``DISTINCT ON`` is safe here because the user is
-    part of the partition.
+    Filtrar por usuario antes de ``DISTINCT ON`` es seguro aquí porque el usuario
+    forma parte de la partición.
     """
     return best_attempts().filter(user=user)
 
 
 def position_of(user, level, best):
-    """The viewer's strict position on ``level``: 1 plus the users who beat ``best``.
+    """Posición estricta del visitante en ``level``: 1 más los usuarios que superan ``best``.
 
-    ``best`` is the viewer's best attempt on that level (from ``viewer_bests``).
-    A user beats it exactly when that user's own best does, because the order
-    compares one user's attempts lexicographically, so no best-attempt
-    subquery is needed. This is a count on purpose: filtering the ranked
-    ``top_ten`` queryset by user would rank the viewer before the other users
-    are counted and always return position 1.
+    ``best`` es el mejor intento del visitante en ese nivel (de ``viewer_bests``).
+    Un usuario lo supera exactamente cuando lo hace su propio mejor intento, porque el
+    orden compara los intentos de un usuario léxicamente, de modo que no hace falta
+    una subconsulta de mejor intento. Esto es un conteo a propósito: filtrar por usuario
+    el queryset ya ordenado ``top_ten`` situaría al visitante antes de contar a los
+    demás usuarios y siempre devolvería la posición 1.
     """
     beaten_by = (
         Q(points__gt=best.points)
@@ -184,7 +185,7 @@ def position_of(user, level, best):
 
 @dataclass(frozen=True)
 class OwnPosition:
-    """The viewer's place on a level where they are not in the visible rows."""
+    """Puesto del visitante en un nivel donde no aparece en las filas visibles."""
 
     position: int
     points: int
@@ -192,10 +193,10 @@ class OwnPosition:
 
 @dataclass(frozen=True)
 class LevelBoard:
-    """One leaderboard table.
+    """Una tabla de clasificación.
 
-    ``rows`` are the ``top_ten`` dicts for the level plus ``is_viewer``;
-    ``own`` is None when the viewer has no win on the level or is already in ``rows``.
+    ``rows`` son los diccionarios ``top_ten`` del nivel más ``is_viewer``;
+    ``own`` es None cuando el visitante no ha ganado en el nivel o ya está en ``rows``.
     """
 
     level: Level
@@ -204,11 +205,11 @@ class LevelBoard:
 
 
 def leaderboard(user):
-    """One ``LevelBoard`` per level, in ``Level.order``.
+    """Un ``LevelBoard`` por nivel, en ``Level.order``.
 
-    Three queries (levels, top ten, viewer bests) however many players there
-    are, plus one count for each level where the viewer has a win but is
-    outside the top ten.
+    Tres consultas (niveles, los diez primeros y los mejores del visitante) sea
+    cual sea el número de jugadores, más un conteo por cada nivel en el que el
+    visitante tiene una victoria pero está fuera de los diez primeros.
     """
     levels = list(Level.objects.all())
     rows_by_level = {level.pk: [] for level in levels}

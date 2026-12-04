@@ -1,4 +1,4 @@
-"""Privacy baseline: only the leaderboard shows another user, and only username and score."""
+"""Línea base de privacidad: solo la clasificación muestra a otro usuario, y solo su nombre y puntuación."""
 
 import re
 from html.parser import HTMLParser
@@ -18,7 +18,7 @@ TABLE_ATTRIBUTES = {"class", "aria-current", "scope", "colspan"}
 
 
 class Attributes(HTMLParser):
-    """Collects every ``(tag, attribute, value)`` inside ``<main>`` and every link target."""
+    """Recoge cada ``(etiqueta, atributo, valor)`` dentro de ``<main>`` y cada destino de enlace."""
 
     def __init__(self, html):
         super().__init__()
@@ -47,7 +47,7 @@ class LeaderboardPrivacyTests(TestCase):
         self.beto = make_user("beto")
         self.beto_win = make_win(self.beto, seconds_remaining=500, moves_remaining=477, seconds=77, ended_at=at(7700))
         make_lost(self.beto, "normal", seconds=58)
-        make_game(self.beto, "dificil")  # an active attempt of beto
+        make_game(self.beto, "dificil")  # un intento activo de beto
         self.client.force_login(self.ana)
         self.response = self.client.get("/clasificacion/")
         self.content = self.response.content.decode()
@@ -65,8 +65,8 @@ class LeaderboardPrivacyTests(TestCase):
         for private in [
             str(game.started_at.year),
             game.ended_at.isoformat(),
-            "01:17",  # his 77 s duration
-            "00:58",  # the timeout/abandon lengths
+            "01:17",  # su duración de 77 s
+            "00:58",  # las duraciones de tiempo de espera/abandono
             "<time",
             "datetime",
         ]:
@@ -90,7 +90,7 @@ class LeaderboardPrivacyTests(TestCase):
         )
 
     def test_a_username_with_markup_is_escaped(self):
-        # The signup validators forbid "<", so the row is built straight in the database.
+        # Los validadores de registro prohíben "<", así que la fila se crea directamente en la base de datos.
         get_user_model().objects.filter(pk=self.beto.pk).update(username="<b>x</b>")
         content = self.client.get("/clasificacion/").content.decode()
         self.assertIn("&lt;b&gt;x&lt;/b&gt;", content)
@@ -114,14 +114,14 @@ class OtherPagesNeverShowOtherUsersTests(TestCase):
         make_win(beto, seconds_remaining=500, moves_remaining=477, ended_at=at(100))
         make_win(beto, "normal", seconds_remaining=400, moves_remaining=100, ended_at=at(200))
         make_lost(beto, "dificil", "timeout")
-        make_game(self.ana, started_at=timezone.now())  # without an active attempt the board URL only redirects
+        make_game(self.ana, started_at=timezone.now())  # sin un intento activo, la URL del tablero solo redirige
         self.client.force_login(self.ana)
 
     def test_no_page_but_the_leaderboard_shows_beto(self):
         urls = [reverse(name) for name in ["home", "instructions", "play", "profile"]]
         urls.append(reverse("game-board", args=["facil"]))
-        # The CSRF token is random text in every form. It is forced to contain both
-        # strings below so the test cannot fail by chance, and removed before looking.
+        # El token CSRF es texto aleatorio en cada formulario. Se fuerza a que contenga ambas
+        # cadenas de abajo para que la prueba no pueda fallar por azar, y se elimina antes de examinar.
         with mock.patch("django.template.context_processors.get_token", return_value="x977betoy"):
             for url in urls:
                 with self.subTest(url):

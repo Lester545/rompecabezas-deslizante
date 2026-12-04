@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Smoke test against the running stack through the proxy.
-# Usage: scripts/smoke.sh   (BASE_URL defaults to http://localhost:${PROXY_PORT:-8080})
+# Prueba de humo contra los servicios en ejecución a través del proxy.
+# Uso: scripts/smoke.sh   (BASE_URL por defecto http://localhost:${PROXY_PORT:-8080})
 set -u
 
 BASE_URL="${BASE_URL:-http://localhost:${PROXY_PORT:-8080}}"
@@ -20,7 +20,7 @@ check() {
 
 status() { curl -s -o /dev/null -w '%{http_code}' "$@"; }
 
-# 1. Every service reports healthy (allow up to 60s for healthchecks to settle).
+# 1. Todos los servicios informan de salud (permitir hasta 60 s para que se estabilicen las comprobaciones).
 unhealthy=""
 for _ in $(seq 1 30); do
   unhealthy="$(docker compose ps --format '{{.Service}} {{.Health}}' | awk '$2 != "healthy"')"
@@ -29,13 +29,13 @@ for _ in $(seq 1 30); do
 done
 check "all services healthy" "" "$unhealthy"
 
-# 2. Health endpoint and static files come through the proxy.
+# 2. El punto de verificación de salud y los archivos estáticos se sirven a través del proxy.
 check "GET /healthz/" 200 "$(status "$BASE_URL/healthz/")"
 check "static CSS served by nginx" 200 "$(status "$BASE_URL/static/admin/css/base.css")"
 ctype="$(curl -s -o /dev/null -w '%{content_type}' "$BASE_URL/static/admin/css/base.css")"
 check "static CSS content type" "text/css" "${ctype%%;*}"
 
-# 3. Site pages, access guard and a CSRF login POST through the proxy.
+# 3. Páginas del sitio, control de acceso y un inicio de sesión POST con CSRF a través del proxy.
 check "GET /" 200 "$(status "$BASE_URL/")"
 check "static site.css served by nginx" 200 "$(status "$BASE_URL/static/css/site.css")"
 check "static game.js served by nginx" 200 "$(status "$BASE_URL/static/js/game.js")"
@@ -63,7 +63,7 @@ u.set_password('$smoke_pass')
 u.save()
 " >/dev/null
 
-# Start from a clean slate: no games, so the user is on Easy and can start it.
+# Empezar desde cero: sin partidas, para que el usuario esté en Fácil y pueda iniciarla.
 docker compose exec -T web python manage.py shell -c "
 from game.models import Game
 Game.objects.filter(user__username='smoke_user').delete()
@@ -82,7 +82,7 @@ check "authenticated /jugar/ is reachable" 200 "$(status -b "$JAR" "$BASE_URL/ju
 check "authenticated /perfil/ is reachable" 200 "$(status -b "$JAR" "$BASE_URL/perfil/")"
 check "authenticated /clasificacion/ is reachable" 200 "$(status -b "$JAR" "$BASE_URL/clasificacion/")"
 
-# 4. Game: level selection, start (POST + CSRF), board shell, JSON state and move.
+# 4. Juego: selección de nivel, inicio (POST + CSRF), vista del tablero, estado JSON y movimiento.
 check "anonymous game API redirects" 302 "$(status "$BASE_URL/jugar/api/partidas/1/")"
 token="$(awk '$6 == "csrftoken" {print $7}' "$JAR")"
 code="$(curl -s -b "$JAR" -c "$JAR" -o /dev/null -w '%{http_code}' \

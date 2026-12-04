@@ -1,5 +1,5 @@
 #!/bin/sh
-# Prepare the database and static files, then hand over to the main command.
+# Preparar la base de datos y los archivos estáticos, y luego ceder el control al comando principal.
 set -e
 
 python manage.py migrate --noinput

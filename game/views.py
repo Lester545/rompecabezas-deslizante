@@ -181,8 +181,8 @@ def game_board(request, slug):
     game = outcome.game
     profile = getattr(request.user, "perfil", None)
     audio = {
-        "volumen_musica": profile.volumen_musica if profile else 60,
-        "volumen_efectos": profile.volumen_efectos if profile else 80,
+        "volumen_musica": profile.volumen_musica if profile else 100,
+        "volumen_efectos": profile.volumen_efectos if profile else 100,
         "silenciado": profile.silenciado if profile else False,
     }
     context = {

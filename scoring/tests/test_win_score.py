@@ -1,4 +1,4 @@
-"""The win-panel score and the leaderboard / profile share one formula."""
+"""La puntuación del panel de victoria y la clasificación / el perfil comparten una fórmula."""
 
 import json
 

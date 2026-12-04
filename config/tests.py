@@ -15,7 +15,7 @@ ENV_EXAMPLE_PATH = SETTINGS_PATH.parent.parent / ".env.example"
 
 
 def load_settings(env):
-    """Import a fresh copy of the settings module under a patched environment."""
+    """Importa una copia nueva del módulo de ajustes con un entorno modificado."""
     spec = importlib.util.spec_from_file_location(f"settings_{uuid.uuid4().hex}", SETTINGS_PATH)
     module = importlib.util.module_from_spec(spec)
     with mock.patch.dict(os.environ, env, clear=True):

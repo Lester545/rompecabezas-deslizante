@@ -12,7 +12,7 @@ DASH = "—"
 
 
 def _display_row(stats, *, is_total=False):
-    """One table row as strings. Counts show 0 and the rest show a dash when empty."""
+    """Una fila de la tabla como cadenas. Los recuentos muestran 0 y el resto una raya cuando están vacíos."""
     return {
         "name": stats.name,
         "is_total": is_total,
@@ -26,19 +26,19 @@ def _display_row(stats, *, is_total=False):
     }
 
 
-# No login decorator: LoginRequiredMiddleware already denies anonymous access.
+# Sin decorador de inicio de sesión: LoginRequiredMiddleware ya deniega el acceso anónimo.
 @require_GET
 def profile(request):
-    # An expired attempt counts as a timeout loss even if nothing finalized it yet.
-    # It only touches the viewer's own attempt and never starts a new one.
+    # Un intento caducado cuenta como derrota por tiempo de espera aunque aún no lo haya finalizado nadie.
+    # Solo afecta al intento propio del visitante y nunca inicia uno nuevo.
     services.finalize_expired(request.user)
     stats = player_stats(request.user)
     rows = [_display_row(level) for level in stats.levels]
     rows.append(_display_row(stats.totals, is_total=True))
     profile = getattr(request.user, "perfil", None)
     audio = {
-        "volumen_musica": profile.volumen_musica if profile else 60,
-        "volumen_efectos": profile.volumen_efectos if profile else 80,
+        "volumen_musica": profile.volumen_musica if profile else 100,
+        "volumen_efectos": profile.volumen_efectos if profile else 100,
         "silenciado": profile.silenciado if profile else False,
     }
     return render(
@@ -48,7 +48,7 @@ def profile(request):
     )
 
 
-# No login decorator: LoginRequiredMiddleware already denies anonymous access.
+# Sin decorador de inicio de sesión: LoginRequiredMiddleware ya deniega el acceso anónimo.
 @require_GET
 def history(request):
     """Historial paginado de las partidas terminadas del usuario."""
@@ -63,8 +63,8 @@ def history(request):
     return render(request, "scoring/history.html", {"page": page})
 
 
-# No login decorator: LoginRequiredMiddleware already denies anonymous access.
+# Sin decorador de inicio de sesión: LoginRequiredMiddleware ya deniega el acceso anónimo.
 @require_GET
 def leaderboard(request):
-    # Read-only: an expired attempt of any user never has a score, so nothing is finalized.
+    # Solo lectura: un intento caducado de cualquier usuario nunca tiene puntuación, así que no se finaliza nada.
     return render(request, "scoring/leaderboard.html", {"boards": queries.leaderboard(request.user)})

@@ -1,4 +1,4 @@
-"""Factories shared by the game tests. Time and randomness are always explicit."""
+"""Fábricas compartidas por las pruebas del juego. El tiempo y la aleatoriedad siempre son explícitos."""
 
 import random
 from datetime import datetime, timedelta, timezone
@@ -12,7 +12,7 @@ T0 = datetime(2026, 1, 1, 12, 0, 0, tzinfo=timezone.utc)
 
 
 def at(seconds):
-    """The instant ``seconds`` after T0 (fractions allowed)."""
+    """El instante ``seconds`` posterior a T0 (se admiten fracciones)."""
     return T0 + timedelta(seconds=seconds)
 
 
@@ -25,7 +25,7 @@ def make_user(name="ana"):
 
 
 def almost_solved(size):
-    """A board one valid move from solved: the gap sits next to the last tile."""
+    """Un tablero a un movimiento válido de resolverse: el hueco está junto a la última ficha."""
     cells = list(range(1, size * size))
     cells.insert(-1, 0)
     return cells
@@ -36,9 +36,9 @@ def winning_tile(size):
 
 
 def make_game(user, slug="facil", *, board=None, moves_used=0, started_at=T0, **fields):
-    """Insert a Game with an explicit board, move count and start time.
+    """Inserta una Game con tablero, número de movimientos y hora de inicio explícitos.
 
-    The deadline defaults to ``started_at`` plus the level's time limit.
+    El límite de tiempo vale por omisión ``started_at`` más el límite del nivel.
     """
     level = Level.objects.get(slug=slug)
     board = list(almost_solved(level.size) if board is None else board)
@@ -82,7 +82,7 @@ def make_lost(user, slug="facil", reason=Game.TIMEOUT, *, started_at=T0, seconds
 
 
 def make_user_who_won(slugs, name="ana"):
-    """A user with one won game per slug and no active game."""
+    """Un usuario con una partida ganada por cada slug y ninguna partida activa."""
     user = make_user(name)
     for slug in slugs:
         make_won(user, slug)

@@ -5,7 +5,7 @@
 {% block content %}
 <div class="tabs">
   <a href="{% url 'profile' %}" aria-current="page">Perfil</a>
-  <a href="{% url 'history' %}">Historial</a>
+  <a href="{% url 'history' %}">JUGADAS</a>
   <a href="{% url 'leaderboard' %}">Clasificación</a>
 </div>
 <h1>Perfil de {{ user.username }}</h1>
@@ -45,8 +45,8 @@
 <section class="card">
   <h2>Preferencias de audio</h2>
   <div class="traffic">
-    <label>Volumen música <input type="range" id="profile-music" min="0" max="100" value="{{ audio.volumen_musica }}"><span class="small">{{ audio.volumen_musica }}</span></label>
-    <label>Volumen efectos <input type="range" id="profile-effects" min="0" max="100" value="{{ audio.volumen_efectos }}"><span class="small">{{ audio.volumen_efectos }}</span></label>
+    <label>Volumen música <input type="range" id="profile-music" min="0" max="100" value="{{ audio.volumen_musica }}"></label>
+    <label>Volumen efectos <input type="range" id="profile-effects" min="0" max="100" value="{{ audio.volumen_efectos }}"></label>
     <label><input type="checkbox" id="profile-muted" {% if audio.silenciado %}checked{% endif %}> Silenciado</label>
   </div>
   <p class="small muted">Los cambios se guardan en el servidor al salir de la página.</p>

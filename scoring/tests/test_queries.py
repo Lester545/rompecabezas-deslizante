@@ -1,4 +1,4 @@
-"""Score rule and player statistics queries."""
+"""Regla de puntuación y consultas de estadísticas del jugador."""
 
 from datetime import timedelta
 from io import StringIO
@@ -64,7 +64,7 @@ class PointsTests(TestCase):
         self.assertIn("score", names)
 
     def test_the_migration_set_is_complete(self):
-        # makemigrations --check exits non-zero (SystemExit) when a model change lacks a migration.
+        # makemigrations --check termina con un código distinto de cero (SystemExit) cuando un cambio del modelo no tiene migración.
         call_command("makemigrations", check=True, dry_run=True, stdout=StringIO())
 
 
@@ -83,10 +83,10 @@ class FormatHelperTests(SimpleTestCase):
 
     def test_average_seconds_rounds_to_the_nearest_second_with_halves_up(self):
         cases = [
-            (timedelta(seconds=201), 2, 101),  # 100.5 s: round() would give 100
-            (timedelta(seconds=5), 2, 3),  # 2.5 s: round() would give 2
-            (timedelta(seconds=1), 2, 1),  # 0.5 s: round() would give 0
-            (timedelta(seconds=200, microseconds=999_800), 2, 100),  # 100.4999 s
+            (timedelta(seconds=201), 2, 101),  # 100,5 s: round() daría 100
+            (timedelta(seconds=5), 2, 3),  # 2,5 s: round() daría 2
+            (timedelta(seconds=1), 2, 1),  # 0,5 s: round() daría 0
+            (timedelta(seconds=200, microseconds=999_800), 2, 100),  # 100,4999 s
             (timedelta(seconds=100), 1, 100),
             (timedelta(seconds=300), 3, 100),
             (timedelta(seconds=100) + timedelta(seconds=101), 2, 101),
@@ -228,7 +228,7 @@ class PlayerStatsTimeAndBestTests(TestCase):
 
     def test_average_covers_wins_timeouts_and_abandoned_attempts(self):
         make_win(self.ana, "facil", seconds_remaining=80, moves_remaining=200, seconds=100)
-        make_lost(self.ana, "facil", Game.TIMEOUT, seconds=180)  # a timeout lasts the level limit
+        make_lost(self.ana, "facil", Game.TIMEOUT, seconds=180)  # un tiempo de espera dura el límite del nivel
         make_lost(self.ana, "facil", Game.ABANDONED, seconds=20)
 
         easy = self.rows(player_stats(self.ana))["facil"]
@@ -253,7 +253,7 @@ class PlayerStatsTimeAndBestTests(TestCase):
 
         self.assertEqual(self.rows(stats)["facil"].average_seconds, 60)
         self.assertEqual(self.rows(stats)["normal"].average_seconds, 180)
-        self.assertEqual(stats.totals.average_seconds, 100)  # a mean of means would give 120
+        self.assertEqual(stats.totals.average_seconds, 100)  # una media de medias daría 120
 
     def test_an_active_attempt_does_not_enter_the_average(self):
         make_lost(self.ana, "facil", Game.ABANDONED, seconds=40)
@@ -322,7 +322,7 @@ class PlayerStatsQueryCountTests(TestCase):
     def test_two_queries_for_a_user_with_no_attempts(self):
         ana = make_user("ana")
 
-        with self.assertNumQueries(2):  # levels + one aggregate
+        with self.assertNumQueries(2):  # niveles + un agregado
             player_stats(ana)
 
     def test_the_same_two_queries_for_a_user_with_many_attempts(self):

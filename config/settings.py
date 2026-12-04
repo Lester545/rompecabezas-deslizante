@@ -1,4 +1,4 @@
-"""Django settings. Every deployment-specific value comes from the environment."""
+"""Ajustes de Django. Cada valor específico del despliegue proviene del entorno."""
 import os
 from pathlib import Path
 
@@ -76,7 +76,7 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
-    # Deny by default: public views opt out with @login_not_required.
+    # Denegar por defecto: las vistas públicas se excluyen con @login_not_required.
     "django.contrib.auth.middleware.LoginRequiredMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",

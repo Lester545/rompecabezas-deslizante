@@ -1,19 +1,19 @@
 #!/usr/bin/env bash
-# Start the game with Docker Compose and publish it through a Cloudflare quick tunnel.
+# Iniciar el juego con Docker Compose y publicarlo mediante un túnel rápido de Cloudflare.
 #
-# Usage:
-#   scripts/abrir-tunel.sh            start the game; reuse the tunnel while it is healthy
-#   scripts/abrir-tunel.sh nuevo      force a new tunnel (the public URL changes)
-#   scripts/abrir-tunel.sh parar      close the tunnel (the containers keep running)
-#   scripts/abrir-tunel.sh instalar   download cloudflared into ~/.local/bin (no sudo)
+# Uso:
+#   scripts/abrir-tunel.sh            iniciar el juego; reutilizar el túnel mientras esté sano
+#   scripts/abrir-tunel.sh nuevo      forzar un túnel nuevo (la URL pública cambia)
+#   scripts/abrir-tunel.sh parar      cerrar el túnel (los contenedores siguen en ejecución)
+#   scripts/abrir-tunel.sh instalar   descargar cloudflared en ~/.local/bin (sin sudo)
 #
-# Requirements: WSL or Linux, Docker with the Compose plugin, curl, and a .env file
-# (copy .env.example and fill it in). cloudflared is found in PATH or ~/.local/bin.
+# Requisitos: WSL o Linux, Docker con el complemento Compose, curl y un archivo .env
+# (copiar .env.example y completarlo). cloudflared se busca en PATH o en ~/.local/bin.
 #
-# Quick tunnels are temporary: the URL is new every time and a tunnel can stop working
-# after a day or two (one expired after about 44 hours). Open one shortly before it is needed.
+# Los túneles rápidos son temporales: la URL es nueva cada vez y un túnel puede dejar de funcionar
+# después de un día o dos (uno expiró tras unas 44 horas). Conviene abrirlo poco antes de necesitarlo.
 #
-# The log and the pid of the tunnel live in ${XDG_STATE_HOME:-~/.local/state}.
+# El registro y el pid del túnel se guardan en ${XDG_STATE_HOME:-~/.local/state}.
 set -u
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -58,14 +58,14 @@ proxy_port() {
   echo "${port:-8080}"
 }
 
-# -a: a log that an older cloudflared kept writing to can contain NUL bytes.
+# -a: un registro en el que siguió escribiendo un cloudflared anterior puede contener bytes NUL.
 current_url() { grep -aoE "$URL_RE" "$LOG" 2> /dev/null | head -1; }
 
 healthy() {
   [ -n "${1:-}" ] && [ "$(curl -s -o /dev/null -m 15 -w '%{http_code}' "$1/healthz/")" = "200" ]
 }
 
-# The pid recorded for the tunnel this script opened, only if it is still a cloudflared.
+# El pid registrado para el túnel abierto por este script, solo si sigue siendo un cloudflared.
 tunnel_pid() {
   local pid
   pid=$(cat "$PIDFILE" 2> /dev/null)
@@ -79,7 +79,7 @@ stop_tunnel() {
   pid=$(tunnel_pid)
   if [ -n "$pid" ]; then
     kill "$pid" 2> /dev/null
-    # Wait for it to exit so it cannot keep writing into the next tunnel's log.
+    # Esperar a que termine para que no siga escribiendo en el registro del túnel siguiente.
     for _ in $(seq 1 20); do
       kill -0 "$pid" 2> /dev/null || break
       sleep 0.5
@@ -132,7 +132,7 @@ echo "    local game OK (http://localhost:${PORT})"
 echo "2/3 Checking the tunnel..."
 mkdir -p "$STATE"
 if [ -z "$(tunnel_pid)" ] && healthy "$(current_url)"; then
-  # A healthy tunnel opened outside this script: remember its pid so "nuevo" and "parar" can close it.
+  # Un túnel sano abierto fuera de este script: recordar su pid para que "nuevo" y "parar" puedan cerrarlo.
   pgrep -n -x cloudflared > "$PIDFILE" 2> /dev/null || true
 fi
 if [ "${1:-}" != "nuevo" ] && healthy "$(current_url)"; then

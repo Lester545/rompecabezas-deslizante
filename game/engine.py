@@ -1,11 +1,11 @@
-"""Pure sliding-puzzle rules: board model, adjacency, moves and solved detection.
+"""Reglas puras del rompecabezas deslizante: modelo del tablero, adyacencia, movimientos y detección de resolución.
 
-This module depends on the standard library only. It has no database, HTTP, clock
-or Django dependency, so it can be imported and tested in isolation.
+Este módulo depende solo de la biblioteca estándar. No tiene dependencias de base de datos, HTTP,
+reloj ni Django, por lo que puede importarse y probarse de forma aislada.
 
-A board is a flat tuple of ints in row-major order. The tiles ``1 .. size*size-1``
-appear once each and ``0`` is the gap. The goal layout is the tiles in ascending
-order with the gap in the last cell.
+Un tablero es una tupla plana de enteros en orden de filas. Las fichas ``1 .. size*size-1``
+aparecen una vez cada una y ``0`` es el hueco. La disposición objetivo es la de las fichas en orden
+ascendente, con el hueco en la última casilla.
 """
 
 import random
@@ -14,22 +14,22 @@ from types import MappingProxyType
 
 SUPPORTED_SIZES = (3, 4, 5)
 GAP = 0
-# Length of the shuffle random walk per board size.
+# Longitud del paseo aleatorio de mezcla por tamaño de tablero.
 DEFAULT_STEPS = MappingProxyType({3: 40, 4: 100, 5: 200})
 
 Board = tuple[int, ...]
 
 
 class InvalidBoard(ValueError):
-    """The size is unsupported or the cells are not a valid board."""
+    """El tamaño no es compatible o las casillas no forman un tablero válido."""
 
 
 class InvalidMove(Exception):
-    """The tile is not on the board or does not share an edge with the gap."""
+    """La ficha no está en el tablero o no comparte un borde con el hueco."""
 
 
 def validate_board(board: Board, size: int) -> None:
-    """Raise InvalidBoard unless ``board`` is a valid board of ``size``."""
+    """Lanza InvalidBoard si ``board`` no es un tablero válido de ``size``."""
     if size not in SUPPORTED_SIZES:
         raise InvalidBoard(f"unsupported size: {size!r}")
     if len(board) != size * size:
@@ -39,29 +39,29 @@ def validate_board(board: Board, size: int) -> None:
 
 
 def solved_board(size: int) -> Board:
-    """Return the goal layout of ``size``."""
+    """Devuelve la disposición objetivo de ``size``."""
     if size not in SUPPORTED_SIZES:
         raise InvalidBoard(f"unsupported size: {size!r}")
     return (*range(1, size * size), GAP)
 
 
 def is_solved(board: Board) -> bool:
-    """Return True if and only if ``board`` equals the goal layout of its size."""
+    """Devuelve True si y solo si ``board`` equivale a la disposición objetivo de su tamaño."""
     size = isqrt(len(board))
     return size in SUPPORTED_SIZES and tuple(board) == solved_board(size)
 
 
 def neighbors(board: Board, size: int) -> frozenset[int]:
-    """Return the tiles that share an edge with the gap (the movable tiles)."""
+    """Devuelve las fichas que comparten un borde con el hueco (las fichas móviles)."""
     validate_board(board, size)
     return frozenset(board[i] for i in _adjacent_cells(board.index(GAP), size))
 
 
 def apply_move(board: Board, size: int, tile: int) -> Board:
-    """Return a new board with ``tile`` swapped into the gap.
+    """Devuelve un tablero nuevo con ``tile`` intercambiada con el hueco.
 
-    Raises InvalidMove if the tile is not on the board or not adjacent to the gap.
-    The input board is never mutated.
+    Lanza InvalidMove si la ficha no está en el tablero o no es adyacente al hueco.
+    El tablero de entrada nunca se modifica.
     """
     validate_board(board, size)
     gap = board.index(GAP)
@@ -74,9 +74,9 @@ def apply_move(board: Board, size: int, tile: int) -> Board:
 
 
 def tile_in_place(board: Board, tile: int) -> bool:
-    """Return True if ``tile`` sits in its goal cell.
+    """Devuelve True si ``tile`` está en su casilla objetivo.
 
-    Raises InvalidMove if ``tile`` is not a numbered tile of the board.
+    Lanza InvalidMove si ``tile`` no es una ficha numerada del tablero.
     """
     if not 1 <= tile < len(board) or tile not in board:
         raise InvalidMove(f"tile {tile!r} is not on the board")
@@ -84,12 +84,12 @@ def tile_in_place(board: Board, tile: int) -> bool:
 
 
 def is_solvable(board: Board) -> bool:
-    """Return True if ``board`` can reach the goal layout by legal moves.
+    """Devuelve True si ``board`` puede alcanzar la disposición objetivo con movimientos legales.
 
-    Decided by inversion parity, independently of how the board was produced. The
-    goal has the gap in the last cell, so for an odd width the number of inversions
-    must be even; for an even width the inversions plus the gap's row counted from
-    the bottom (1-based) must be odd.
+    Se decide por la paridad de las inversiones, con independencia de cómo se generó el tablero.
+    La disposición objetivo tiene el hueco en la última casilla, por lo que con un ancho impar el
+    número de inversiones debe ser par; con un ancho par, las inversiones más la fila del hueco
+    contada desde abajo (empezando en 1) deben ser impares.
     """
     size = isqrt(len(board))
     validate_board(board, size)
@@ -107,13 +107,13 @@ def is_solvable(board: Board) -> bool:
 
 
 def shuffle(size: int, rng: random.Random, steps: int | None = None) -> Board:
-    """Return a solvable, unsolved board reached by a random walk from the goal.
+    """Devuelve un tablero resoluble y no resuelto, alcanzado mediante un paseo aleatorio desde el objetivo.
 
-    Every step slides one tile into the gap, so the result is solvable by
-    construction. A step never undoes the previous one. It draws one
-    ``rng.choice`` per step, from a sorted list of candidate tiles, so the same
-    seed always yields the same board. A walk that ends on the goal is redrawn.
-    ``steps`` defaults to ``DEFAULT_STEPS[size]``.
+    Cada paso desliza una ficha hacia el hueco, por lo que el resultado es resoluble
+    por construcción. Ningún paso deshace el anterior. Se hace una llamada a
+    ``rng.choice`` por paso, a partir de una lista ordenada de fichas candidatas, de modo
+    que la misma semilla produce siempre el mismo tablero. Si el paseo termina en el objetivo,
+    se vuelve a generar. ``steps`` vale ``DEFAULT_STEPS[size]`` por omisión.
     """
     if size not in SUPPORTED_SIZES:
         raise InvalidBoard(f"unsupported size: {size!r}")
@@ -144,7 +144,7 @@ def _random_walk(size: int, rng: random.Random, steps: int) -> Board:
 
 
 def _adjacent_cells(index: int, size: int) -> list[int]:
-    """Indexes of the cells sharing an edge with ``index``: no diagonals, no wrap."""
+    """Índices de las casillas que comparten un borde con ``index``: sin diagonales ni vuelta al inicio."""
     row, col = divmod(index, size)
     cells = []
     if row > 0:

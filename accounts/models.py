@@ -22,8 +22,8 @@ class PerfilJugador(models.Model):
 
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="perfil")
     alias = models.CharField(max_length=40, blank=True)
-    volumen_musica = models.PositiveSmallIntegerField(default=60)
-    volumen_efectos = models.PositiveSmallIntegerField(default=80)
+    volumen_musica = models.PositiveSmallIntegerField(default=100)
+    volumen_efectos = models.PositiveSmallIntegerField(default=100)
     silenciado = models.BooleanField(default=False)
 
     def __str__(self):

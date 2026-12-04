@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+﻿{% extends "base.html" %}
 {% load static %}
 
 {% block title %}{{ level.name }}{% endblock %}
@@ -10,6 +10,11 @@
      data-move-url="{% url 'game-move' 0 %}"
      data-abandon-url="{% url 'game-abandon' 0 %}"
      data-audio-url="{% url 'audio' %}"
+     data-music-url="{% static 'audio/that-game-arcade-medium.mp3' %}"
+     data-win-url="{% static 'audio/victory-fanfare.mp3' %}"
+     data-lose-url="{% static 'audio/marimba-game-over.mp3' %}"
+     data-invalid-url="{% static 'audio/bonk-2.mp3' %}"
+     data-slide-url="{% static 'audio/whoosh.mp3' %}"
      data-time-limit="{{ level.time_limit_seconds }}"></div>
 {{ state|json_script:"game-state" }}
 {{ audio|json_script:"audio-state" }}
@@ -20,6 +25,11 @@
     moveUrl: cfg.moveUrl,
     abandonUrl: cfg.abandonUrl,
     audioUrl: cfg.audioUrl,
+    musicUrl: cfg.musicUrl,
+    winUrl: cfg.winUrl,
+    loseUrl: cfg.loseUrl,
+    invalidUrl: cfg.invalidUrl,
+    slideUrl: cfg.slideUrl,
     timeLimit: Number(cfg.timeLimit),
     csrf: document.getElementById("csrf-token").value,
     audio: JSON.parse(document.getElementById("audio-state").textContent)
@@ -58,8 +68,8 @@
   </div>
 
   <div class="card traffic">
-    <label>Volumen música <input type="range" id="volume-music" min="0" max="100" value="60"><span class="small" id="music-value">60</span></label>
-    <label>Volumen efectos <input type="range" id="volume-effects" min="0" max="100" value="80"><span class="small" id="effects-value">80</span></label>
+    <label>Volumen música <input type="range" id="volume-music" min="0" max="100" value="100"></label>
+    <label>Volumen efectos <input type="range" id="volume-effects" min="0" max="100" value="100"></label>
   </div>
 </section>
 
@@ -77,6 +87,6 @@
 </div>
 <div class="toast" id="toast" role="status" hidden></div>
 
-<script src="{% static 'js/sound.js' %}"></script>
-<script src="{% static 'js/game.js' %}"></script>
+<script src="{% static 'js/sound.js' %}?v=9"></script>
+<script src="{% static 'js/game.js' %}?v=9"></script>
 {% endblock %}

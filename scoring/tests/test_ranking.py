@@ -1,4 +1,4 @@
-"""Leaderboard queries: best attempt per user and level, ranking and viewer position."""
+"""Consultas de clasificación: mejor intento por usuario y nivel, ordenación y posición del visitante."""
 
 import random
 
@@ -13,23 +13,23 @@ from .helpers import T0, make_game, make_lost, make_user, make_win
 
 
 class DistinctOnWindowSpikeTests(TestCase):
-    """The ORM combination the design flags as unproven.
+    """La combinación del ORM que el diseño señala como no probada.
 
-    ``DISTINCT ON`` picks one attempt per (level, user) inside a ``pk__in``
-    subquery, and a ``RowNumber`` window ranks only those attempts, filtered
-    outside it. If these fail, ``best_attempts`` falls back to ``ROW_NUMBER``.
+    ``DISTINCT ON`` elige un intento por (nivel, usuario) dentro de una subconsulta
+    ``pk__in``, y una ventana ``RowNumber`` clasifica solo esos intentos, filtrándolos
+    fuera de ella. Si esto falla, ``best_attempts`` recurre a ``ROW_NUMBER``.
     """
 
     def setUp(self):
         self.ana = make_user("ana")
         self.beto = make_user("beto")
         self.carla = make_user("carla")
-        # ana: two Easy wins, the 340 one must be her row. Easy points = s + m.
+        # ana: dos victorias en Fácil, la de 340 debe ser su fila. Puntos en Fácil = s + m.
         make_win(self.ana, "facil", seconds_remaining=100, moves_remaining=100, seconds=10)
         make_win(self.ana, "facil", seconds_remaining=170, moves_remaining=170, seconds=20)
         make_win(self.beto, "facil", seconds_remaining=150, moves_remaining=150, seconds=30)
         make_win(self.carla, "facil", seconds_remaining=100, moves_remaining=50, seconds=40)
-        # Normal is x2: (100 + 50) * 2 = 300. Its position must restart at 1.
+        # Normal es x2: (100 + 50) * 2 = 300. Su posición debe reiniciarse en 1.
         make_win(self.carla, "normal", seconds_remaining=100, moves_remaining=50, seconds=50)
 
     def rows(self):
@@ -58,10 +58,10 @@ class DistinctOnWindowSpikeTests(TestCase):
         sql = str(top_ten().query)
         subquery_at = sql.index("IN (SELECT DISTINCT ON")
         outer_filter_at = sql.index('"qualify" WHERE "position" <= 10')
-        # DISTINCT ON stays inside the pk subquery and keeps its ORDER BY...
+        # DISTINCT ON permanece dentro de la subconsulta pk y conserva su ORDER BY...
         self.assertLess(sql.index("ORDER BY", subquery_at), outer_filter_at)
-        # ...the window ranks what that subquery lets through, and the position
-        # filter wraps the whole query: it never reaches the subquery.
+        # ...la ventana clasifica lo que esa subconsulta deja pasar, y el filtro de
+        # posición envuelve toda la consulta: nunca llega a la subconsulta.
         self.assertLess(sql.index("ROW_NUMBER"), subquery_at)
         self.assertEqual(sql.index('"position"', subquery_at), outer_filter_at + len('"qualify" WHERE '))
         self.assertTrue(sql.startswith("SELECT * FROM ("))
@@ -71,12 +71,12 @@ class DistinctOnWindowSpikeTests(TestCase):
 
 
 def hour(h):
-    """The instant at ``h``:00 on the day of T0."""
+    """El instante de las ``h``:00 del día de T0."""
     return T0.replace(hour=h)
 
 
 class OrderingAndVisibilityTests(TestCase):
-    """Score order, tie-breaks, one row per user and what never appears."""
+    """Orden por puntuación, desempates, una fila por usuario y lo que nunca aparece."""
 
     def easy(self):
         return [r for r in top_ten() if r["level_id"] == Level.objects.get(slug="facil").pk]
@@ -86,7 +86,7 @@ class OrderingAndVisibilityTests(TestCase):
         return [r["user__username"] for r in top_ten() if r["level_id"] == level_id]
 
     def win(self, name, points, ended_at, slug="facil"):
-        """Win scoring ``points`` on Easy (x1): seconds plus moves."""
+        """Victoria que puntúa ``points`` en Fácil (x1): segundos más movimientos."""
         user = self.users.get(name) or self.users.setdefault(name, make_user(name))
         return make_win(user, slug, seconds_remaining=points, moves_remaining=0, ended_at=ended_at)
 
@@ -100,7 +100,7 @@ class OrderingAndVisibilityTests(TestCase):
         self.assertEqual(self.names(), ["beto", "ana", "carla"])
 
     def test_a_tie_on_points_goes_to_the_earlier_end_time(self):
-        # The later finisher is created first, so insertion order cannot explain a pass.
+        # Quien termina más tarde se crea primero, así que el orden de inserción no explica el adelanto.
         self.win("late", 300, hour(11))
         self.win("early", 300, hour(10))
         self.assertEqual(self.names(), ["early", "late"])
@@ -149,7 +149,7 @@ class OrderingAndVisibilityTests(TestCase):
         ana = make_user("ana")
         for reason in (Game.TIMEOUT, Game.MOVE_LIMIT, Game.ABANDONED):
             make_lost(ana, "facil", reason)
-        make_game(ana, "facil")  # active
+        make_game(ana, "facil")  # activo
         beto = make_user("beto")
         make_win(beto, "facil", seconds_remaining=50, moves_remaining=0, ended_at=hour(10))
         make_lost(beto, "facil", Game.MOVE_LIMIT)
@@ -157,7 +157,7 @@ class OrderingAndVisibilityTests(TestCase):
 
     def test_an_expired_unfinalized_attempt_is_not_listed_and_stays_unchanged(self):
         ana = make_user("ana")
-        stale = make_game(ana, "facil", started_at=T0)  # deadline long past, never finalized
+        stale = make_game(ana, "facil", started_at=T0)  # plazo vencido hace mucho, nunca finalizado
         self.win("beto", 100, hour(10))
         self.assertEqual(self.names(), ["beto"])
         stale.refresh_from_db()
@@ -171,10 +171,10 @@ class OrderingAndVisibilityTests(TestCase):
 
 
 class ViewerPositionTests(TestCase):
-    """The viewer's own best, rows flagged for them and their position outside the top 10."""
+    """Mejor propio del visitante, filas marcadas para él y su posición fuera de los diez primeros."""
 
     def win(self, user, points, ended_at, slug="facil"):
-        """Win on ``slug`` scoring ``points * multiplier`` (seconds plus moves, times the multiplier)."""
+        """Victoria en ``slug`` con ``points * multiplier`` puntos (segundos más movimientos, por el multiplicador)."""
         return make_win(user, slug, seconds_remaining=points, moves_remaining=0, ended_at=ended_at)
 
     def crowd(self, count, points, ended_at, slug="facil", prefix="u"):
@@ -224,16 +224,16 @@ class ViewerPositionTests(TestCase):
 
     def test_the_viewer_at_position_14_with_a_tie_matches_a_hand_count(self):
         viewer = make_user("viki")
-        self.crowd(11, 500, hour(10))  # 11 users ahead on points
-        self.win(make_user("aaron"), 300, hour(9))  # earlier end: ahead
-        self.win(make_user("bruno"), 300, hour(10))  # same end, smaller username: ahead
-        self.win(make_user("zed"), 300, hour(10))  # same end, larger username: behind
-        self.win(make_user("yan"), 300, hour(11))  # later end: behind
+        self.crowd(11, 500, hour(10))  # 11 usuarios por delante en puntos
+        self.win(make_user("aaron"), 300, hour(9))  # finalización anterior: por delante
+        self.win(make_user("bruno"), 300, hour(10))  # misma finalización, nombre menor: por delante
+        self.win(make_user("zed"), 300, hour(10))  # misma finalización, nombre mayor: por detrás
+        self.win(make_user("yan"), 300, hour(11))  # finalización posterior: por detrás
         self.win(viewer, 300, hour(10))
         self.assertEqual(self.board(viewer).own.position, 14)
 
     def test_ten_users_at_400_and_the_viewer_at_400_reached_later_gives_11(self):
-        viewer = make_user("aaa")  # the smallest username, so only the end time can place them
+        viewer = make_user("aaa")  # el nombre más pequeño, así que solo la hora de finalización puede colocarlo
         self.crowd(10, 400, hour(10))
         self.win(viewer, 400, hour(11))
         self.assertEqual(self.board(viewer).own.position, 11)
@@ -251,7 +251,7 @@ class ViewerPositionTests(TestCase):
         viewer = make_user("viki")
         self.crowd(11, 500, hour(10))
         make_lost(viewer, "facil", Game.TIMEOUT)
-        self.win(viewer, 100, hour(10), "normal")  # a win elsewhere does not count here
+        self.win(viewer, 100, hour(10), "normal")  # una victoria en otro nivel no cuenta aquí
         self.assertIsNone(self.board(viewer).own)
         self.assertIsNone(self.board(viewer, "dificil").own)
 
@@ -285,7 +285,7 @@ class ViewerPositionTests(TestCase):
 
 
 class LeaderboardQueryCountTests(TestCase):
-    """Query counts depend on the viewer's levels, never on the number of players."""
+    """El número de consultas depende de los niveles del visitante, nunca del número de jugadores."""
 
     def count(self, user):
         with CaptureQueriesContext(connection) as queries:
@@ -293,7 +293,7 @@ class LeaderboardQueryCountTests(TestCase):
         return len(queries)
 
     def players(self, count, first=0):
-        """``count`` players, each with a win on every level, numbered from ``first``."""
+        """``count`` jugadores, cada uno con una victoria en cada nivel, numerados desde ``first``."""
         for i in range(first, first + count):
             user = make_user(f"p{i:02d}")
             for slug in ("facil", "normal", "dificil"):

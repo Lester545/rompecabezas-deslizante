@@ -13,12 +13,12 @@ staticfiles/
 db.sqlite3
 *.log
 
-# Secrets and local environment
+# Secretos y entorno local
 .env
 .env.*
 !.env.example
 
-# Editors and OS
+# Editores y sistema operativo
 .idea/
 .vscode/
 .DS_Store

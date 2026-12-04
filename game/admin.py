@@ -4,9 +4,9 @@ from game.models import Game, Level, Move
 
 
 class ReadOnlyAdmin(admin.ModelAdmin):
-    """Admin that only lists and shows rows.
+    """Administración que solo enumera y muestra registros.
 
-    Progression is derived from won games, so they must never change or disappear.
+    El progreso se deriva de las partidas ganadas, por lo que estas nunca deben cambiar ni desaparecer.
     """
 
     def has_add_permission(self, request):

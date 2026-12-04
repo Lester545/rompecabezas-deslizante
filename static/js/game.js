@@ -166,7 +166,7 @@
       dl.appendChild(div);
     });
     if (won) { boardEl.classList.add("won"); audio.win(); }
-    else if (state.loss_reason !== "abandoned") { audio.lose(); }
+    else { audio.lose(); }
     audio.stopMusic();
     say(won ? "Rompecabezas resuelto." : "Partida perdida.");
     setTimeout(function () {
