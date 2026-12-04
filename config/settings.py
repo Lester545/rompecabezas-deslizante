@@ -51,6 +51,8 @@ _session_secure = env_bool("DJANGO_SECURE_COOKIES", False)
 SESSION_COOKIE_SECURE = _session_secure
 CSRF_COOKIE_SECURE = _session_secure
 SECURE_SSL_REDIRECT = _session_secure
+# El healthcheck del contenedor llama por HTTP a 127.0.0.1:8000/healthz/.
+SECURE_REDIRECT_EXEMPT = [r"^healthz/$"]
 SECURE_HSTS_SECONDS = env_int("DJANGO_HSTS_SECONDS", 31536000) if _session_secure else 0
 SECURE_HSTS_INCLUDE_SUBDOMAINS = _session_secure
 SECURE_HSTS_PRELOAD = _session_secure
