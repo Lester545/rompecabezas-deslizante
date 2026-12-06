@@ -1,5 +1,6 @@
 """Ajustes de Django. Cada valor específico del despliegue proviene del entorno."""
 import os
+import sys
 from pathlib import Path
 
 from django.core.exceptions import ImproperlyConfigured
@@ -48,9 +49,11 @@ CSRF_TRUSTED_ORIGINS = env_list("DJANGO_CSRF_TRUSTED_ORIGINS")
 # El proxy (Caddy)Termina TLS y envía X-Forwarded-Proto=https.
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 _session_secure = env_bool("DJANGO_SECURE_COOKIES", False)
+_is_testing = "test" in sys.argv
 SESSION_COOKIE_SECURE = _session_secure
 CSRF_COOKIE_SECURE = _session_secure
-SECURE_SSL_REDIRECT = _session_secure
+# Las pruebas usan el cliente HTTP de Django; redirigirlas a HTTPS daria 301.
+SECURE_SSL_REDIRECT = _session_secure and not _is_testing
 # El healthcheck del contenedor llama por HTTP a 127.0.0.1:8000/healthz/.
 SECURE_REDIRECT_EXEMPT = [r"^healthz/$"]
 SECURE_HSTS_SECONDS = env_int("DJANGO_HSTS_SECONDS", 31536000) if _session_secure else 0
